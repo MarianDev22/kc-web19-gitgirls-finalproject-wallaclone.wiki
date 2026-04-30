@@ -1,56 +1,69 @@
-# API de Wallaclone - Gestión de anuncios de segunda mano
+# Wallaclone Wiki
 
-Esta Wiki recoge las decisiones técnicas y el contrato entre backend y frontend para el proyecto **Wallaclone**,  una plataforma de compra/venta de segunda mano.
+Esta Wiki recoge la documentación técnica y funcional del proyecto **Wallaclone**, una plataforma de compraventa inspirada en Wallapop.
 
-El objetivo es que frontend y backend trabajen con las mismas rutas, modelos de datos y criterios de integración.
+El objetivo de la documentación es mantener claro el contrato entre frontend y backend, las decisiones técnicas del proyecto y la configuración necesaria para trabajar en local y en producción.
 
 ---
 
 ## Índice de documentación
 
-- [Project Notes](Project-Notes): decisiones generales del proyecto, stack, flujo de trabajo, MVP, no-MVP y Definition of Done.
-- [Data Shape \(Modelos\)](Data-Shape-(Modelos)): modelos de datos que intercambian backend y frontend, como `User`, `Ad` y respuestas paginadas.
-- [Propuesta API \(Backend → Frontend\)](Propuesta-API-(Backend-%E2%86%92-Frontend)): contrato de endpoints, requests, responses, headers y notas de integración.
+La documentación está dividida en varias páginas para que sea más fácil encontrar cada tipo de información:
+
+- [[Información general/Configuración]]: configuración del entorno, variables `.env`, healthcheck y URLs de la API.
+- [[Project Notes]]: decisiones generales del proyecto, stack, flujo de trabajo, alcance MVP/no-MVP y Definition of Done.
+- [[Data Shape (Modelos)]]: modelos de datos compartidos entre backend y frontend, como `User`, `Ad` y respuestas paginadas.
+- [[Propuesta API (Backend → Frontend)]]: contrato de endpoints, requests, responses, headers y notas de integración entre backend y frontend.
 
 ---
 
 ## URLs base
 ### Local
-- Backend: `http://localhost:3000`
-- Variable de entorno del frontend: `VITE_API_BASE_URL=http://localhost:3000`
+- En local, el backend se ejecuta sin prefijo `/api`: <http://localhost:3000>
+
+Ejemplos:
+- Login: <http://localhost:3000/auth/login>
+- Health: <http://localhost:3000/health>
 
 ### Producción
-* Variable de entorno del frontend: `VITE_API_BASE_URL=https://wallaclone.gitgirlskcweb19.duckdns.org/api`
-
 En producción, el prefijo `/api` lo gestiona Nginx.
 
-Por eso, en el código del frontend se llamará a las rutas así:
+<https://wallaclone.gitgirlskcweb19.duckdns.org/api>
 
-```typescript
-fetch(`${API_BASE_URL}/auth/login`)
-```
-
-No así:
-
-```typescript
-fetch(`${API_BASE_URL}/api/auth/login`)
-```
+Ejemplo:
+- Login: <https://wallaclone.gitgirlskcweb19.duckdns.org/api/auth/login>
+- Health: <https://wallaclone.gitgirlskcweb19.duckdns.org/api/health>
 
 ---
 
 ## Rutas principales
 ### Auth
-* `POST /auth/register`
-* `POST /auth/login`
-* `POST /auth/logout`
+| Método | Ruta | Descripción |
+|---|---|---|
+| `POST` | `/auth/register` | Registro de usuario |
+| `POST` | `/auth/login` | Login de usuario |
+| `POST` | `/auth/logout` | Logout de usuario autenticado |
 
-### Ads
-* `POST /adverts`
-* `GET /adverts`
+### Anuncios
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/adverts` | Listado y búsqueda de anuncios |
+| `POST` | `/adverts` | Creación de anuncio |
+| `GET` | `/adverts/:id` | Detalle de anuncio |
+| `PUT/PATCH` | `/adverts/:id` | Edición de anuncio |
+| `DELETE` | `/adverts/:id` | Eliminación de anuncio |
+| `PATCH` | `/adverts/:id/status` | Cambio de estado: disponible, reservado o vendido |
+
+> Nota: algunas rutas pueden estar pendientes de implementación. Esta Wiki debe usarse como contrato objetivo.
 
 ---
 
-## Notas
-- El backend en Express no debe duplicar el prefijo `/api`.
-- El frontend usará `VITE_API_BASE_URL` como base para todas las llamadas a la API.
-- Las funcionalidades marcadas como no-MVP pueden quedar documentadas, pero no bloquean la entrega inicial.
+## Notas importantes
+- El frontend debe usar una variable de entorno para la base de la API.
+- No se debe hardcodear `/api` dentro de cada llamada `fetch`.
+- En local, `VITE_API_BASE_URL` apunta a `http://localhost:3000`.
+- En producción, `VITE_API_BASE_URL` apunta a `https://wallaclone.gitgirlskcweb19.duckdns.org/api`.
+- Los endpoints privados deben enviarse con header `Authorization: Bearer <token>`.
+- El propietario de un anuncio debe obtenerse del usuario autenticado, no del body enviado desde frontend.
+- Las contraseñas deben guardarse hasheadas, nunca en texto plano.
+- Las variables sensibles deben estar en `.env` y no subirse al repo.
